@@ -8,12 +8,12 @@ Every release payload also contains `runtime/NODE-LICENSE.txt`, copied verbatim 
 | Package | Version | Relationship | License |
 | --- | --- | --- | --- |
 | `@electron/asar` | 4.3.0 | Direct | MIT |
-| `@isaacs/nonrecursive-glob-match` | 1.0.3 | Transitive | BlueOak-1.0.0 |
+| `@isaacs/nonrecursive-glob-match` | 1.1.0 | Transitive | BlueOak-1.0.0 |
 | `balanced-match` | 4.0.4 | Transitive | MIT |
-| `brace-expansion` | 5.0.12 | Transitive | MIT |
-| `glob` | 14.0.3 | Transitive | BlueOak-1.0.0 |
+| `brace-expansion` | 5.1.2 | Transitive | MIT |
+| `glob` | 14.0.7 | Transitive | BlueOak-1.0.0 |
 | `lru-cache` | 11.5.3 | Transitive | BlueOak-1.0.0 |
-| `minimatch` | 11.0.4 | Transitive | BlueOak-1.0.0 |
+| `minimatch` | 11.0.10 | Transitive | BlueOak-1.0.0 |
 | `minipass` | 7.1.3 | Transitive | BlueOak-1.0.0 |
 | `path-scurry` | 3.0.0 | Transitive | BlueOak-1.0.0 |
 
@@ -50,7 +50,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### @isaacs/nonrecursive-glob-match
 
-Version: 1.0.3
+Version: 1.1.0
 
 License: BlueOak-1.0.0
 
@@ -146,7 +146,7 @@ SOFTWARE.
 
 ### brace-expansion
 
-Version: 5.0.12
+Version: 5.1.2
 
 License: MIT
 
@@ -178,7 +178,7 @@ SOFTWARE.
 
 ### glob
 
-Version: 14.0.3
+Version: 14.0.7
 
 License: BlueOak-1.0.0
 
@@ -314,7 +314,7 @@ software or this license, under any kind of legal claim.***
 
 ### minimatch
 
-Version: 11.0.4
+Version: 11.0.10
 
 License: BlueOak-1.0.0
 

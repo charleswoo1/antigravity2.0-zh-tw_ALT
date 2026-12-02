@@ -5,7 +5,8 @@
     "v2-mainline": "profiles/v2-mainline.json",
     "v2-mainline-menu-refresh": "profiles/v2-mainline-menu-refresh.json",
     "v2-mainline-logo-overlay": "profiles/v2-mainline-logo-overlay.json",
-    "v2-mainline-tray-onclick": "profiles/v2-mainline-tray-onclick.json"
+    "v2-mainline-tray-onclick": "profiles/v2-mainline-tray-onclick.json",
+    "v2-mainline-window-controls-overlay": "profiles/v2-mainline-window-controls-overlay.json"
   },
   "versions": {
     "2.13.0": {
@@ -126,6 +127,16 @@
       "status": "verified",
       "profile": "v2-mainline-tray-onclick",
       "fingerprint": "fingerprints/2.33.0.json"
+    },
+    "2.35.1": {
+      "status": "verified",
+      "profile": "v2-mainline-tray-onclick",
+      "fingerprint": "fingerprints/2.35.1.json"
+    },
+    "2.37.0": {
+      "status": "verified",
+      "profile": "v2-mainline-window-controls-overlay",
+      "fingerprint": "fingerprints/2.37.0.json"
     }
   }
 }

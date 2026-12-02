@@ -31,7 +31,14 @@ async function createFixture(root, options = {}) {
     fs.writeFileSync(path.join(distDir, 'tray.js'), options.trayOnClick
         ? "function createTray(actions, onClick) {\ncountItem.label = (count > 0 ? count : 'No agents') + ' running';\n}\nfunction insertTrayMenuItem(position, options) {\n}\n"
         : "function createTray(actions) {\ncountItem.label = (count > 0 ? count : 'No agents') + ' running';\n}\n");
-    fs.writeFileSync(path.join(distDir, 'loadingOverlay.js'), options.logoOverlay
+    const controlsOverlay = [
+        'const controls = { markup: `<div class="window-controls">${buttons}</div>` };',
+        'function getLoadingHtml(foregroundColor, backgroundColor, controlsToken) {',
+        '    const view = new electron_1.WebContentsView({});',
+        '    return `${controls.markup}<svg class="logo"></svg>`;',
+        '}'
+    ].join('\n');
+    fs.writeFileSync(path.join(distDir, 'loadingOverlay.js'), options.controlsOverlay ? controlsOverlay : options.logoOverlay
         ? 'function getLoadingHtml(foregroundColor, backgroundColor) { const view = new electron_1.WebContentsView({}); return `<svg class="logo"></svg>`; }\n'
         : '<div class="text">Loading Antigravity</div>\n');
     if (!options.missingWizard) fs.writeFileSync(path.join(wizardDir, 'wizardPreload.js'), 'console.log("wizard fixture");\n');
@@ -41,7 +48,7 @@ async function createFixture(root, options = {}) {
 }
 
 async function main() {
-    assert.deepStrictEqual(getVerifiedVersions(), ['2.13.0', '2.14.0', '2.15.0', '2.15.1', '2.16.0', '2.17.0', '2.18.1', '2.19.1', '2.21.0', '2.21.1', '2.22.0', '2.23.0', '2.23.1', '2.24.0', '2.25.0', '2.26.0', '2.27.0', '2.28.0', '2.29.0', '2.29.1', '2.30.0', '2.32.1', '2.32.2', '2.33.0']);
+    assert.deepStrictEqual(getVerifiedVersions(), ['2.13.0', '2.14.0', '2.15.0', '2.15.1', '2.16.0', '2.17.0', '2.18.1', '2.19.1', '2.21.0', '2.21.1', '2.22.0', '2.23.0', '2.23.1', '2.24.0', '2.25.0', '2.26.0', '2.27.0', '2.28.0', '2.29.0', '2.29.1', '2.30.0', '2.32.1', '2.32.2', '2.33.0', '2.35.1', '2.37.0']);
     assert.strictEqual(isVerifiedVersion('2.13.0'), true);
     assert.strictEqual(isVerifiedVersion('2.14.0'), true);
     assert.strictEqual(isVerifiedVersion('2.15.0'), true);
@@ -66,6 +73,10 @@ async function main() {
     assert.strictEqual(isVerifiedVersion('2.32.1'), true);
     assert.strictEqual(isVerifiedVersion('2.32.2'), true);
     assert.strictEqual(isVerifiedVersion('2.33.0'), true);
+    assert.strictEqual(isVerifiedVersion('2.35.1'), true);
+    assert.strictEqual(isVerifiedVersion('2.37.0'), true);
+    assert.strictEqual(isVerifiedVersion('2.37.1'), false, '未稽核版本不得放行');
+    assert.strictEqual(isVerifiedVersion('2.35.2'), false, '未稽核版本不得放行');
     assert.strictEqual(isVerifiedVersion('2.33.1'), false, '未稽核版本不得放行');
     assert.strictEqual(isVerifiedVersion('2.32.3'), false, '未稽核版本不得放行');
     assert.strictEqual(isVerifiedVersion('2.30.1'), false, '未稽核版本不得放行');
@@ -158,7 +169,7 @@ async function main() {
             profile: 'v2-mainline-logo-overlay'
         }).status, 'REVIEW_REQUIRED', '舊版 profile 不得放寬 tray onClick 簽名檢查');
 
-        for (const version of ['2.21.0', '2.21.1', '2.22.0', '2.23.0', '2.23.1', '2.24.0', '2.25.0', '2.26.0', '2.27.0', '2.28.0', '2.29.0', '2.29.1', '2.30.0', '2.32.1', '2.32.2', '2.33.0']) {
+        for (const version of ['2.21.0', '2.21.1', '2.22.0', '2.23.0', '2.23.1', '2.24.0', '2.25.0', '2.26.0', '2.27.0', '2.28.0', '2.29.0', '2.29.1', '2.30.0', '2.32.1', '2.32.2', '2.33.0', '2.35.1']) {
             const currentFixture = await createFixture(path.join(tempRoot, `current-${version}`), {
                 version, menuRefresh: true, logoOverlay: true, trayOnClick: true
             });
@@ -173,6 +184,24 @@ async function main() {
             assert.strictEqual(auditInstallation({ installDir: changedTray.installDir }).status,
                 'REVIEW_REQUIRED', `${version} tray 簽名不相符時不得放行`);
         }
+
+        const controlsFixture = await createFixture(path.join(tempRoot, 'window-controls-overlay'), {
+            version: '2.37.0', menuRefresh: true, controlsOverlay: true, trayOnClick: true
+        });
+        const controls = auditInstallation({ installDir: controlsFixture.installDir, requireVerified: true });
+        assert.strictEqual(controls.status, 'PASS');
+        assert.strictEqual(controls.profile, 'v2-mainline-window-controls-overlay');
+        assert.strictEqual(controls.noMutation, true);
+        assert.strictEqual(auditInstallation({
+            installDir: controlsFixture.installDir, profile: 'v2-mainline-tray-onclick'
+        }).status, 'REVIEW_REQUIRED');
+
+        const missingControls = await createFixture(path.join(tempRoot, 'missing-window-controls'), {
+            version: '2.37.0', menuRefresh: true, logoOverlay: true, trayOnClick: true
+        });
+        const missingControlsAudit = auditInstallation({ installDir: missingControls.installDir, requireVerified: true });
+        assert.strictEqual(missingControlsAudit.status, 'REVIEW_REQUIRED');
+        assert.ok(missingControlsAudit.issues.some(issue => issue.id === 'anchor:loading-overlay-controls-markup'));
 
         const missingPatchTargetFixture = await createFixture(path.join(tempRoot, 'missing-patch-target'), { missingMenu: true });
         const missingPatchTarget = auditInstallation({ installDir: missingPatchTargetFixture.installDir });

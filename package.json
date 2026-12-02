@@ -1,6 +1,6 @@
 {
   "name": "antigravity2-zh-hant-tw",
-  "version": "2.33.0",
+  "version": "2.37.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "Antigravity 2.0 繁體中文 ALT 版",
@@ -23,7 +23,7 @@
     "@electron/asar": "4.3.0"
   },
   "overrides": {
-    "glob": "14.0.3",
-    "minimatch": "11.0.4"
+    "glob": "14.0.7",
+    "minimatch": "11.0.10"
   }
 }
