@@ -68,6 +68,7 @@ assert.strictEqual(
 );
 assert.strictEqual(translateString('Show 2 breakdowns'), '顯示 2 個明細');
 assert.strictEqual(translateString('Show 1 breakdown'), '顯示 1 個明細');
+assert.strictEqual(translateString('Show 48 More'), '再顯示 48 個項目');
 assert.strictEqual(translateString('5 tools'), '5 個工具');
 assert.strictEqual(translateString('1 demoted'), '1 個已降級');
 assert.strictEqual(translateString('2 excluded'), '2 個已排除');

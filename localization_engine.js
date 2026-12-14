@@ -383,6 +383,7 @@ function generateJs() {
         }
         if (newVal === originalVal) {
             const breakdownMatch = valNorm.match(/^Show (\\d+) breakdowns?$/i);
+            const showMoreMatch = valNorm.match(/^Show (\\d+) More$/i);
             const toolsCountMatch = valNorm.match(/^(\\d+) tools?$/i);
             const demotedMatch = valNorm.match(/^(\\d+) demoted$/i);
             const excludedMatch = valNorm.match(/^(\\d+) excluded$/i);
@@ -396,6 +397,8 @@ function generateJs() {
 
             if (breakdownMatch) {
                 newVal = '顯示 ' + breakdownMatch[1] + ' 個明細';
+            } else if (showMoreMatch) {
+                newVal = '再顯示 ' + showMoreMatch[1] + ' 個項目';
             } else if (toolsCountMatch) {
                 newVal = toolsCountMatch[1] + ' 個工具';
             } else if (demotedMatch) {
