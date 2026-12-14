@@ -436,6 +436,16 @@ function generateJs() {
                 el.setAttribute(attr, map.get(t));
             } else if (lowerMap.has(t.toLowerCase())) {
                 el.setAttribute(attr, lowerMap.get(t.toLowerCase()));
+            } else if (tag === 'BUTTON' && (attr === 'title' || attr === 'aria-label')) {
+                const add = t.match(/^Add shortcut for (.+)$/);
+                const assigned = t.match(/^(Shortcut|Remove shortcut) (.+?) for (.+)$/);
+                const action = add?.[1] || assigned?.[3];
+                const label = action && lowerMap.get(action.toLowerCase());
+                if (!label) continue;
+                const shortcutLabel = add ? '為「' + label + '」新增快速鍵'
+                    : assigned[1] === 'Remove shortcut' ? '移除「' + label + '」的快速鍵 ' + assigned[2]
+                    : '「' + label + '」的快速鍵 ' + assigned[2];
+                el.setAttribute(attr, shortcutLabel);
             }
         }
     }

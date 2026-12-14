@@ -28,7 +28,7 @@ const document = {
 const window = { addEventListener() {} };
 const source = engine.generateJs().replace(
     'window.__ANTIGRAVITY_ZH_TW_LOADED__ = true;',
-    'window.__ANTIGRAVITY_ZH_TW_LOADED__ = true; window.__test = { translateString, translateSplitTextElement, translateNode, isInBlockedZone };'
+    'window.__ANTIGRAVITY_ZH_TW_LOADED__ = true; window.__test = { translateString, translateSplitTextElement, translateNode, isInBlockedZone, translateAttributes };'
 );
 
 vm.runInNewContext(source, {
@@ -41,7 +41,7 @@ vm.runInNewContext(source, {
     setTimeout() {}
 });
 
-const { translateString, translateSplitTextElement, translateNode, isInBlockedZone } = window.__test;
+const { translateString, translateSplitTextElement, translateNode, isInBlockedZone, translateAttributes } = window.__test;
 
 assert.strictEqual(translateString('Gemini Models'), 'Gemini 模型');
 assert.strictEqual(translateString('Claude and GPT models'), 'Claude 與 GPT 模型');
@@ -173,5 +173,20 @@ assert.strictEqual(
 );
 assert.strictEqual(translateString('Orchestrator Settings'), '協調器設定');
 assert.strictEqual(translateString('Gemini 4 Neon Medium'), 'Gemini 4 Neon Medium');
+
+const shortcutButton = element();
+shortcutButton.tagName = 'BUTTON';
+shortcutButton.getAttribute = name => name === 'aria-label' ? 'Remove shortcut Ctrl+[ for Go Back' : null;
+shortcutButton.setAttribute = (name, value) => {
+    assert.strictEqual(name, 'aria-label');
+    assert.strictEqual(value, '移除「上一頁」的快速鍵 Ctrl+[');
+    shortcutButton.translated = true;
+};
+translateAttributes(shortcutButton);
+assert.strictEqual(shortcutButton.translated, true);
+shortcutButton.parentElement = deep;
+shortcutButton.translated = false;
+translateAttributes(shortcutButton);
+assert.strictEqual(shortcutButton.translated, false);
 
 console.log('Localization runtime regression tests passed.');
