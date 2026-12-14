@@ -425,9 +425,32 @@ function generateJs() {
         return newVal;
     }
 
+    function translateSidebarAge(node, value) {
+        const badge = node.parentElement;
+        if (!badge?.matches?.('span[data-screenshot-volatile].tabular-nums') ||
+            !badge.closest('[data-testid="conversation-row-sidebar"]')) return value;
+        const age = norm(value);
+        if (age === 'now') return '剛剛';
+        const match = age.match(/^(?:(about|over|almost|less than) )?(\\d+)(mo|[mhdwy])$/);
+        if (!match) return value;
+        const units = { m: '分鐘', h: '小時', d: '天', w: '週', mo: '個月', y: '年' };
+        const qualifiers = { about: '約 ', over: '超過 ', almost: '將近 ', 'less than': '不到 ' };
+        return (qualifiers[match[1]] || '') + match[2] + ' ' + units[match[3]] + '前';
+    }
+
+    function translateVolumeSliderLabel(el) {
+        if (!el.matches?.('input[type="range"]:not([contenteditable])') || !el.closest('[role="dialog"]')) return;
+        if (BLOCKED_CLASSES.some(cls => el.className.includes(cls)) || isInBlockedZone(el.parentElement)) return;
+        const label = el.getAttribute('aria-label');
+        if (label === 'Voice volume' || label === 'Chime volume') {
+            el.setAttribute('aria-label', map.get(label));
+        }
+    }
+
     function translateAttributes(el) {
         if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
         const tag = el.tagName.toUpperCase();
+        if (tag === 'INPUT') translateVolumeSliderLabel(el);
         if (BLOCKED_TAGS.includes(tag)) return;
         if (isInBlockedZone(el)) return;
 
@@ -615,7 +638,7 @@ function generateJs() {
                 if (isInBlockedZone(node)) return;
                 if (translateSplitTextElement(node.parentElement)) return;
 
-                let newVal = translateString(originalVal);
+                const newVal = translateString(translateSidebarAge(node, originalVal));
 
                 if (newVal !== originalVal) {
                     node.nodeValue = newVal;
@@ -660,6 +683,7 @@ function generateJs() {
                 translateNode(m.target);
             } else if (m.type === 'attributes') {
                 const el = m.target;
+                if (m.attributeName === 'aria-label') translateVolumeSliderLabel(el);
                 if (el && el.nodeType === Node.ELEMENT_NODE && !isInBlockedZone(el)) {
                     const attr = m.attributeName;
                     if (attr === 'title' || attr === 'aria-label' || attr === 'placeholder') {

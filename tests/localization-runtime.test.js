@@ -190,4 +190,40 @@ shortcutButton.translated = false;
 translateAttributes(shortcutButton);
 assert.strictEqual(shortcutButton.translated, false);
 
+const sidebarBadge = element();
+sidebarBadge.matches = selector => selector === 'span[data-screenshot-volatile].tabular-nums';
+sidebarBadge.closest = selector => selector === '[data-testid="conversation-row-sidebar"]' ? {} : null;
+for (const [value, translated] of [['9d', '9 天前'], ['2mo', '2 個月前'], ['about 3h', '約 3 小時前'], ['now', '剛剛']]) {
+    const age = { nodeType: 3, nodeValue: value, parentElement: sidebarBadge };
+    translateNode(age);
+    assert.strictEqual(age.nodeValue, translated);
+}
+for (const parentElement of [element(), deep]) {
+    const age = { nodeType: 3, nodeValue: '9d', parentElement };
+    translateNode(age);
+    assert.strictEqual(age.nodeValue, '9d');
+}
+
+function settingsInput(type, label, parentElement = element()) {
+    const input = element(parentElement);
+    input.tagName = 'INPUT';
+    const attributes = { 'aria-label': label, placeholder: 'Enter API key', value: '42' };
+    input.matches = selector => type === 'range' && selector === 'input[type="range"]:not([contenteditable])';
+    input.closest = selector => selector === '[role="dialog"]' ? parentElement : null;
+    input.getAttribute = name => attributes[name] ?? null;
+    input.setAttribute = (name, value) => { attributes[name] = value; };
+    return { input, attributes };
+}
+
+for (const [label, translated] of [['Voice volume', '語音音量'], ['Chime volume', '提示音音量']]) {
+    const { input, attributes } = settingsInput('range', label);
+    translateAttributes(input);
+    assert.deepStrictEqual(attributes, { 'aria-label': translated, placeholder: 'Enter API key', value: '42' });
+}
+for (const [type, label, parent] of [['text', 'Voice volume'], ['range', 'Other volume'], ['range', 'Chime volume', deep]]) {
+    const { input, attributes } = settingsInput(type, label, parent);
+    translateAttributes(input);
+    assert.deepStrictEqual(attributes, { 'aria-label': label, placeholder: 'Enter API key', value: '42' });
+}
+
 console.log('Localization runtime regression tests passed.');
