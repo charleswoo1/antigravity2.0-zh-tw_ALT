@@ -14,7 +14,7 @@ const PROJECT_ID = 'antigravity2-zh-hant-tw';
 const PROJECT_NAME = 'Antigravity 2.0 繁體中文 ALT 版';
 const PRODUCT_NAME_EN = 'Antigravity 2.0 Traditional Chinese ALT';
 const EDITION = 'ALT';
-const ENGINE_VERSION = '2.37.0';
+const ENGINE_VERSION = '2.40.0';
 const OFFICIAL_UNPACK_DIR = 'node_modules/chrome-devtools-mcp';
 const SIGNATURE = 'ZH-HANT-TW';
 
@@ -1115,12 +1115,17 @@ function install20MutationFlow(resourcesDir, options = {}) {
             trayPatched = trayPatched.replace(targetInsert, replacementInsert);
         }
 
-        const countRegex = /countItem\.label\s*=\s*\([\s\S]*?' running';/g;
-        const replacementCount = "countItem.label = count > 0 ? `${count} 個 Agent 執行中` : '目前沒有執行中的 Agent';";
+        const countAnchor = loadCompatibilityProfile(profile).members['dist/tray.js'].anchors
+            .find(anchor => anchor.id === 'tray-count-expression');
+        const countRegex = countAnchor
+            ? new RegExp(countAnchor.value, countAnchor.flags)
+            : /countItem\.label\s*=\s*\([\s\S]*?' running';/g;
+        const countLabel = "count > 0 ? `${count} 個 Agent 執行中` : '目前沒有執行中的 Agent';";
+        const replacementCount = (countAnchor ? 'return ' : 'countItem.label = ') + countLabel;
         const countMatches = trayPatched.match(countRegex);
-        if (countMatches) {
+        if (countMatches?.length === 1) {
             trayPatched = trayPatched.replace(countRegex, replacementCount);
-        } else if (!trayPatched.includes(replacementCount)) {
+        } else if (countMatches || !trayPatched.includes(replacementCount)) {
             console.error('[錯誤] 找不到 tray.js Agent 數量文字插入點，官方結構可能已變更。');
             fs.rmSync(tempDir, { recursive: true, force: true });
             return false;
