@@ -465,5 +465,19 @@
     "Add Folder": "新增資料夾",
     "Add to Chat/Quote": "加入對話／引用",
     "Toggle Terminal": "切換終端機",
-    "Remote Control Issue": "遠端控制問題"
+    "Remote Control Issue": "遠端控制問題",
+    "Upgrade to AI Ultra": "升級至 AI Ultra",
+    "Orchestrator Settings": "協調器設定",
+    "Choose the models Orchestrator uses. A larger, smarter orchestrator model with a faster, cheaper executor gives high quality for fewer tokens.": "選擇協調器使用的模型。搭配能力較強的大型協調模型與速度較快、成本較低的執行模型，可用較少的 Token 取得高品質的結果。",
+    "Orchestrator Model": "協調模型",
+    "Plans the work, makes design decisions, and reviews the result. Pick a top-tier model. You can also pick one per conversation from the Orchestrator row in the model menu.": "規劃工作、做出設計決策並檢閱結果。請選擇頂尖模型。您也可以在模型選單的「協調器」一列，為個別對話選擇模型。",
+    "Orchestrator": "協調器",
+    "Executor Model": "執行模型",
+    "Carries out the plan: searches, edits, builds, and tests. Pick a faster, cheaper model.": "執行計畫中的搜尋、編輯、建置和測試。請選擇速度較快、成本較低的模型。",
+    "API Keys": "API 金鑰",
+    "Gemini API Key": "Gemini API 金鑰",
+    "Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.": "新增您的 Google AI Studio 金鑰，即可在這部電腦的對話中使用 Gemini 模型，並依 API 費率計費。",
+    "your Google AI Studio key": "您的 Google AI Studio 金鑰",
+    "to use Gemini models at API pricing for chats on this computer.": "，即可在這部電腦的對話中使用 Gemini 模型，並依 API 費率計費。",
+    "Environment": "環境"
 }

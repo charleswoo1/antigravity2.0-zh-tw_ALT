@@ -152,4 +152,26 @@ blocked.testTextNodes = [
 ];
 assert.strictEqual(translateSplitTextElement(blocked), false);
 
+const keyDescription = element();
+keyDescription.querySelector = () => keyLink;
+const keyLink = element(keyDescription);
+keyLink.tagName = 'A';
+keyLink.href = 'https://aistudio.google.com/apikey';
+const keyDescriptionNodes = [
+    { nodeType: 3, nodeValue: 'Add ', parentElement: keyDescription },
+    { nodeType: 3, nodeValue: 'your Google AI Studio key', parentElement: keyLink },
+    { nodeType: 3, nodeValue: ' to use Gemini models at API pricing for chats on this computer.', parentElement: keyDescription }
+];
+keyDescription.textContent = keyDescriptionNodes.map(node => node.nodeValue).join('');
+for (const node of keyDescriptionNodes) translateNode(node);
+assert.strictEqual(keyDescriptionNodes[1].nodeValue, '您的 Google AI Studio 金鑰');
+assert.strictEqual(keyDescriptionNodes[1].parentElement, keyLink);
+assert.strictEqual(keyLink.href, 'https://aistudio.google.com/apikey');
+assert.strictEqual(
+    keyDescriptionNodes.map(node => node.nodeValue).join(''),
+    '新增您的 Google AI Studio 金鑰，即可在這部電腦的對話中使用 Gemini 模型，並依 API 費率計費。'
+);
+assert.strictEqual(translateString('Orchestrator Settings'), '協調器設定');
+assert.strictEqual(translateString('Gemini 4 Neon Medium'), 'Gemini 4 Neon Medium');
+
 console.log('Localization runtime regression tests passed.');
