@@ -28,7 +28,7 @@ const document = {
 const window = { addEventListener() {} };
 const source = engine.generateJs().replace(
     'window.__ANTIGRAVITY_ZH_TW_LOADED__ = true;',
-    'window.__ANTIGRAVITY_ZH_TW_LOADED__ = true; window.__test = { translateString, translateSplitTextElement, translateNode, isInBlockedZone };'
+    'window.__ANTIGRAVITY_ZH_TW_LOADED__ = true; window.__test = { translateString, translateSplitTextElement, translateNode, isInBlockedZone, translateAttributes };'
 );
 
 vm.runInNewContext(source, {
@@ -41,7 +41,7 @@ vm.runInNewContext(source, {
     setTimeout() {}
 });
 
-const { translateString, translateSplitTextElement, translateNode, isInBlockedZone } = window.__test;
+const { translateString, translateSplitTextElement, translateNode, isInBlockedZone, translateAttributes } = window.__test;
 
 assert.strictEqual(translateString('Gemini Models'), 'Gemini 模型');
 assert.strictEqual(translateString('Claude and GPT models'), 'Claude 與 GPT 模型');
@@ -68,6 +68,7 @@ assert.strictEqual(
 );
 assert.strictEqual(translateString('Show 2 breakdowns'), '顯示 2 個明細');
 assert.strictEqual(translateString('Show 1 breakdown'), '顯示 1 個明細');
+assert.strictEqual(translateString('Show 48 More'), '再顯示 48 個項目');
 assert.strictEqual(translateString('5 tools'), '5 個工具');
 assert.strictEqual(translateString('1 demoted'), '1 個已降級');
 assert.strictEqual(translateString('2 excluded'), '2 個已排除');
@@ -151,5 +152,78 @@ blocked.testTextNodes = [
     { nodeType: 3, nodeValue: 'Google AI Pro', parentElement: blocked }
 ];
 assert.strictEqual(translateSplitTextElement(blocked), false);
+
+const keyDescription = element();
+keyDescription.querySelector = () => keyLink;
+const keyLink = element(keyDescription);
+keyLink.tagName = 'A';
+keyLink.href = 'https://aistudio.google.com/apikey';
+const keyDescriptionNodes = [
+    { nodeType: 3, nodeValue: 'Add ', parentElement: keyDescription },
+    { nodeType: 3, nodeValue: 'your Google AI Studio key', parentElement: keyLink },
+    { nodeType: 3, nodeValue: ' to use Gemini models at API pricing for chats on this computer.', parentElement: keyDescription }
+];
+keyDescription.textContent = keyDescriptionNodes.map(node => node.nodeValue).join('');
+for (const node of keyDescriptionNodes) translateNode(node);
+assert.strictEqual(keyDescriptionNodes[1].nodeValue, '您的 Google AI Studio 金鑰');
+assert.strictEqual(keyDescriptionNodes[1].parentElement, keyLink);
+assert.strictEqual(keyLink.href, 'https://aistudio.google.com/apikey');
+assert.strictEqual(
+    keyDescriptionNodes.map(node => node.nodeValue).join(''),
+    '新增您的 Google AI Studio 金鑰，即可在這部電腦的對話中使用 Gemini 模型，並依 API 費率計費。'
+);
+assert.strictEqual(translateString('Orchestrator Settings'), '協調器設定');
+assert.strictEqual(translateString('Gemini 4 Neon Medium'), 'Gemini 4 Neon Medium');
+
+const shortcutButton = element();
+shortcutButton.tagName = 'BUTTON';
+shortcutButton.getAttribute = name => name === 'aria-label' ? 'Remove shortcut Ctrl+[ for Go Back' : null;
+shortcutButton.setAttribute = (name, value) => {
+    assert.strictEqual(name, 'aria-label');
+    assert.strictEqual(value, '移除「上一頁」的快速鍵 Ctrl+[');
+    shortcutButton.translated = true;
+};
+translateAttributes(shortcutButton);
+assert.strictEqual(shortcutButton.translated, true);
+shortcutButton.parentElement = deep;
+shortcutButton.translated = false;
+translateAttributes(shortcutButton);
+assert.strictEqual(shortcutButton.translated, false);
+
+const sidebarBadge = element();
+sidebarBadge.matches = selector => selector === 'span[data-screenshot-volatile].tabular-nums';
+sidebarBadge.closest = selector => selector === '[data-testid="conversation-row-sidebar"]' ? {} : null;
+for (const [value, translated] of [['9d', '9 天前'], ['2mo', '2 個月前'], ['about 3h', '約 3 小時前'], ['now', '剛剛']]) {
+    const age = { nodeType: 3, nodeValue: value, parentElement: sidebarBadge };
+    translateNode(age);
+    assert.strictEqual(age.nodeValue, translated);
+}
+for (const parentElement of [element(), deep]) {
+    const age = { nodeType: 3, nodeValue: '9d', parentElement };
+    translateNode(age);
+    assert.strictEqual(age.nodeValue, '9d');
+}
+
+function settingsInput(type, label, parentElement = element()) {
+    const input = element(parentElement);
+    input.tagName = 'INPUT';
+    const attributes = { 'aria-label': label, placeholder: 'Enter API key', value: '42' };
+    input.matches = selector => type === 'range' && selector === 'input[type="range"]:not([contenteditable])';
+    input.closest = selector => selector === '[role="dialog"]' ? parentElement : null;
+    input.getAttribute = name => attributes[name] ?? null;
+    input.setAttribute = (name, value) => { attributes[name] = value; };
+    return { input, attributes };
+}
+
+for (const [label, translated] of [['Voice volume', '語音音量'], ['Chime volume', '提示音音量']]) {
+    const { input, attributes } = settingsInput('range', label);
+    translateAttributes(input);
+    assert.deepStrictEqual(attributes, { 'aria-label': translated, placeholder: 'Enter API key', value: '42' });
+}
+for (const [type, label, parent] of [['text', 'Voice volume'], ['range', 'Other volume'], ['range', 'Chime volume', deep]]) {
+    const { input, attributes } = settingsInput(type, label, parent);
+    translateAttributes(input);
+    assert.deepStrictEqual(attributes, { 'aria-label': label, placeholder: 'Enter API key', value: '42' });
+}
 
 console.log('Localization runtime regression tests passed.');

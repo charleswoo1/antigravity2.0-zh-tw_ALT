@@ -14,7 +14,7 @@ const PROJECT_ID = 'antigravity2-zh-hant-tw';
 const PROJECT_NAME = 'Antigravity 2.0 繁體中文 ALT 版';
 const PRODUCT_NAME_EN = 'Antigravity 2.0 Traditional Chinese ALT';
 const EDITION = 'ALT';
-const ENGINE_VERSION = '2.40.0';
+const ENGINE_VERSION = '2.40.0-alt.1';
 const OFFICIAL_UNPACK_DIR = 'node_modules/chrome-devtools-mcp';
 const SIGNATURE = 'ZH-HANT-TW';
 
@@ -383,6 +383,7 @@ function generateJs() {
         }
         if (newVal === originalVal) {
             const breakdownMatch = valNorm.match(/^Show (\\d+) breakdowns?$/i);
+            const showMoreMatch = valNorm.match(/^Show (\\d+) More$/i);
             const toolsCountMatch = valNorm.match(/^(\\d+) tools?$/i);
             const demotedMatch = valNorm.match(/^(\\d+) demoted$/i);
             const excludedMatch = valNorm.match(/^(\\d+) excluded$/i);
@@ -396,6 +397,8 @@ function generateJs() {
 
             if (breakdownMatch) {
                 newVal = '顯示 ' + breakdownMatch[1] + ' 個明細';
+            } else if (showMoreMatch) {
+                newVal = '再顯示 ' + showMoreMatch[1] + ' 個項目';
             } else if (toolsCountMatch) {
                 newVal = toolsCountMatch[1] + ' 個工具';
             } else if (demotedMatch) {
@@ -422,9 +425,32 @@ function generateJs() {
         return newVal;
     }
 
+    function translateSidebarAge(node, value) {
+        const badge = node.parentElement;
+        if (!badge?.matches?.('span[data-screenshot-volatile].tabular-nums') ||
+            !badge.closest('[data-testid="conversation-row-sidebar"]')) return value;
+        const age = norm(value);
+        if (age === 'now') return '剛剛';
+        const match = age.match(/^(?:(about|over|almost|less than) )?(\\d+)(mo|[mhdwy])$/);
+        if (!match) return value;
+        const units = { m: '分鐘', h: '小時', d: '天', w: '週', mo: '個月', y: '年' };
+        const qualifiers = { about: '約 ', over: '超過 ', almost: '將近 ', 'less than': '不到 ' };
+        return (qualifiers[match[1]] || '') + match[2] + ' ' + units[match[3]] + '前';
+    }
+
+    function translateVolumeSliderLabel(el) {
+        if (!el.matches?.('input[type="range"]:not([contenteditable])') || !el.closest('[role="dialog"]')) return;
+        if (BLOCKED_CLASSES.some(cls => el.className.includes(cls)) || isInBlockedZone(el.parentElement)) return;
+        const label = el.getAttribute('aria-label');
+        if (label === 'Voice volume' || label === 'Chime volume') {
+            el.setAttribute('aria-label', map.get(label));
+        }
+    }
+
     function translateAttributes(el) {
         if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
         const tag = el.tagName.toUpperCase();
+        if (tag === 'INPUT') translateVolumeSliderLabel(el);
         if (BLOCKED_TAGS.includes(tag)) return;
         if (isInBlockedZone(el)) return;
 
@@ -436,6 +462,16 @@ function generateJs() {
                 el.setAttribute(attr, map.get(t));
             } else if (lowerMap.has(t.toLowerCase())) {
                 el.setAttribute(attr, lowerMap.get(t.toLowerCase()));
+            } else if (tag === 'BUTTON' && (attr === 'title' || attr === 'aria-label')) {
+                const add = t.match(/^Add shortcut for (.+)$/);
+                const assigned = t.match(/^(Shortcut|Remove shortcut) (.+?) for (.+)$/);
+                const action = add?.[1] || assigned?.[3];
+                const label = action && lowerMap.get(action.toLowerCase());
+                if (!label) continue;
+                const shortcutLabel = add ? '為「' + label + '」新增快速鍵'
+                    : assigned[1] === 'Remove shortcut' ? '移除「' + label + '」的快速鍵 ' + assigned[2]
+                    : '「' + label + '」的快速鍵 ' + assigned[2];
+                el.setAttribute(attr, shortcutLabel);
             }
         }
     }
@@ -602,7 +638,7 @@ function generateJs() {
                 if (isInBlockedZone(node)) return;
                 if (translateSplitTextElement(node.parentElement)) return;
 
-                let newVal = translateString(originalVal);
+                const newVal = translateString(translateSidebarAge(node, originalVal));
 
                 if (newVal !== originalVal) {
                     node.nodeValue = newVal;
@@ -647,6 +683,7 @@ function generateJs() {
                 translateNode(m.target);
             } else if (m.type === 'attributes') {
                 const el = m.target;
+                if (m.attributeName === 'aria-label') translateVolumeSliderLabel(el);
                 if (el && el.nodeType === Node.ELEMENT_NODE && !isInBlockedZone(el)) {
                     const attr = m.attributeName;
                     if (attr === 'title' || attr === 'aria-label' || attr === 'placeholder') {
