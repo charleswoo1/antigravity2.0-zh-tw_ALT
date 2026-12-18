@@ -143,6 +143,16 @@
       "status": "verified",
       "profile": "v2-mainline-shared-controls",
       "fingerprint": "fingerprints/2.40.0.json"
+    },
+    "2.41.1": {
+      "status": "verified",
+      "profile": "v2-mainline-shared-controls",
+      "fingerprint": "fingerprints/2.41.1.json"
+    },
+    "2.41.3": {
+      "status": "verified",
+      "profile": "v2-mainline-shared-controls",
+      "fingerprint": "fingerprints/2.41.3.json"
     }
   }
 }
